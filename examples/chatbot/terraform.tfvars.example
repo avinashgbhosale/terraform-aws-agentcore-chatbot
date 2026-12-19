@@ -1,0 +1,6 @@
+# The initial apply creates the ECR repository and empty Secrets Manager secret.
+aws_region = "us-east-1"
+name       = "nemotron-chatbot"
+
+# Set after pushing an image, preferably to its digest.
+# image_reference = ":v1"

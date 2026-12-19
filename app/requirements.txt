@@ -1,0 +1,4 @@
+boto3==1.45.5
+fastapi==0.162.5
+langchain-nvidia-ai-endpoints==1.5.0
+uvicorn==0.35.0

@@ -1,0 +1,14 @@
+.terraform/
+modules/**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+.terraform.tfstate.lock.info
+crash*.log
+.venv/
+__pycache__/
+.pytest_cache/
+.env

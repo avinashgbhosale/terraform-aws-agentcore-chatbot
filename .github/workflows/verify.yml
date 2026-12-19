@@ -1,0 +1,47 @@
+name: Verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: v0.66.0
+      - name: Format, validate, lint and test
+        run: |
+          terraform fmt -check -recursive
+          tflint --init
+          for dir in modules/* examples/chatbot; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+            tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl"
+          done
+          terraform -chdir=examples/chatbot test
+  security-and-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Checkov
+        run: |
+          python -m venv .venv/checkov
+          .venv/checkov/bin/pip install checkov==3.2.495
+          .venv/checkov/bin/checkov -d . --framework terraform dockerfile --quiet --skip-download
+      - name: Application tests
+        run: |
+          python -m venv .venv/app
+          .venv/app/bin/pip install -r app/requirements-dev.txt
+          cd app
+          ../.venv/app/bin/python -m pytest -q
